@@ -52,9 +52,11 @@ class _HomeViewBodyState extends State<HomeViewBody> {
   void _listenUser() {
     final user = _auth.currentUser;
     if (user == null) return;
-    final query = user.email != null
-        ? _firestore.collection('user').where('email', isEqualTo: user.email)
-        : _firestore.collection('user').where('phonenumber', isEqualTo: user.phoneNumber);
+    final query = user.isAnonymous
+        ? _firestore.collection('user').where('doc', isEqualTo: user.uid)
+        : user.email != null
+            ? _firestore.collection('user').where('email', isEqualTo: user.email)
+            : _firestore.collection('user').where('phonenumber', isEqualTo: user.phoneNumber);
 
     _userSub = query.snapshots().listen((snap) {
       if (snap.docs.isEmpty || !mounted) return;
