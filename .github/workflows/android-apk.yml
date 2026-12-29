@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - demo-guest-mode
 
 permissions:
   contents: read
