@@ -75,8 +75,21 @@ class ChoiceBetweenRegistrationAndLoginBody extends StatelessWidget {
                       screenWidth: screenWidth,
                       socialLogo: AppImages.googlePLogo,
                       onTap: () async {
-                        await AuthServiceGoogle().signInWithGoogle();
-                        Navigator.popAndPushNamed(context, HomeView.id);
+                        try {
+                          final result =
+                              await AuthServiceGoogle().signInWithGoogle();
+                          if (!context.mounted || result == null) return;
+                          Navigator.popAndPushNamed(context, HomeView.id);
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('تعذر تسجيل الدخول: $e'),
+                              backgroundColor: Colors.red,
+                              duration: const Duration(seconds: 7),
+                            ),
+                          );
+                        }
                       }),
                   const SizedBox(
                     height: 10,
